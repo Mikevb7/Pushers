@@ -291,7 +291,7 @@ const BASE_EXERCISES: Exercise[] = [
     load: "machine",
     increment: 5,
     isolation: false,
-    alternatives: ["evolve-mid-row", "one-arm-db-row"],
+    alternatives: ["barbell-row", "smith-row", "evolve-mid-row", "one-arm-db-row"],
   },
   {
     id: "evolve-mid-row",

@@ -47,7 +47,7 @@ function bestRepsAt(sets: SetRow[], w: number): number {
   return Math.max(0, ...sets.filter((s) => Number(s.weight_kg) === w).map((s) => s.reps));
 }
 
-export function suggest(item: PlanItem, ex: Exercise, history: Session[]): Suggestion {
+export function suggest(item: PlanItem, ex: Exercise, history: Session[], opts: { inner?: boolean } = {}): Suggestion {
   const kg = (n: number) => formatLoad(ex.id, n);
   const unit = ex.load === "lichaamsgewicht" ? "extra" : ex.exclBar ? "zonder stang" : ex.load === "dumbbell" ? "per dumbbell" : "";
   if (history.length === 0 || history[0].sets.length === 0) {
@@ -93,12 +93,18 @@ export function suggest(item: PlanItem, ex: Exercise, history: Session[]): Sugge
   const aboveRange = top.reps > item.repMax;
   // Opbouwsets (lichter dan je beste set) tellen niet mee; zat je beste set op de top van de range
   // en waren de rest alleen opbouw, dan ook omhoog.
+  // Je vorm = mediaan van je laatste 3 trainingen. Was de laatste duidelijk beter (>4%), dan was dat
+  // een sterke dag: die telt maar half mee, zodat één topdag je niet de rest van de maand achtervolgt.
+  const sessionBest = history.slice(0, 3).map((h) => Math.max(...h.sets.map(est)));
+  const form = [...sessionBest].sort((a, b) => a - b)[Math.floor(sessionBest.length / 2)];
+  const strongDay = !bodyweight && history.length >= 3 && ref === history[0] && est(top) > form * 1.04;
+  const refEst = strongDay ? (est(top) + form) / 2 : est(top);
   const rampedToTop = top.reps >= item.repMax && atW.every((x) => x.reps >= item.repMax);
   const tooEasy = last.every((x) => x.rir !== null && x.rir >= 3) && last.every((x) => x.reps >= item.repMin);
 
   /** Gewicht voor `reps` herhalingen op basis van je geschatte max, in stappen van het apparaat. */
   const weightFor = (reps: number, dir: "up" | "down") => {
-    const target = est(top) / (1 + reps / 30) - bar;
+    const target = refEst / (1 + reps / 30) - bar;
     if (ex.stack?.length) {
       // Echte gewichten op het blok: minstens 1 stap, hooguit 2 (blokken springen soms flink).
       const base = ex.stack.indexOf(snapToStack(ex, w));
@@ -115,7 +121,49 @@ export function suggest(item: PlanItem, ex: Exercise, history: Session[]): Sugge
     return round(Math.max(ex.increment, w + k * ex.increment));
   };
   const repsAt = (weight: number) =>
-    Math.min(item.repMax, Math.max(item.repMin, Math.round(30 * (est(top) / (weight + bar) - 1))));
+    Math.min(item.repMax, Math.max(item.repMin, Math.round(30 * (refEst / (weight + bar) - 1))));
+
+  const stepDown = (weight: number) =>
+    ex.stack?.length ? stackStep(ex, weight, -1) : round(Math.max(ex.increment, weight - ex.increment));
+
+  // Twee trainingen op rij niet gehaald wat de app voorstelde? Dan een stap terug en opnieuw opbouwen,
+  // in plaats van week na week hetzelfde (te hoge) voorstel.
+  if (!opts.inner && !bodyweight && history.length >= 3) {
+    const missed = (i: number) => {
+      const sug = suggest(item, ex, history.slice(i + 1), { inner: true });
+      if (sug.weight === null) return false;
+      const done = history[i].sets;
+      const atOrAbove = done.filter((x) => Number(x.weight_kg) >= sug.weight! - 0.01);
+      if (!atOrAbove.length) return true; // zelf lichter gegaan
+      // 1 rep tekort is gewone dagvorm; 2 of meer is echt niet gehaald.
+      return Math.max(...atOrAbove.map((x) => x.reps)) <= sug.reps - 2;
+    };
+    if (missed(0) && missed(1)) {
+      const prev = suggest(item, ex, history.slice(1), { inner: true });
+      const down = stepDown(Math.min(prev.weight ?? w, snapToStack(ex, w)));
+      if (down < snapToStack(ex, w) || (prev.weight !== null && down < prev.weight)) {
+        const reps = Math.min(item.repMax, Math.max(item.repMin, Math.round(30 * (form / (down + bar) - 1))));
+        return {
+          kind: "hold",
+          weight: down,
+          reps,
+          text: `Twee keer op rij lukte het voorstel net niet. Geen probleem: een stap terug naar ${kg(down)}${unit ? ` ${unit}` : ""} voor ±${reps} reps, en vanaf daar weer opbouwen.`,
+        };
+      }
+    }
+  }
+
+  // Sterke dag en je zou omhoog gaan? Eerst bevestigen: nog een keer hetzelfde halen, dan pas zwaarder.
+  if (strongDay && !tooEasy && (allTop || aboveRange || rampedToTop)) {
+    const real = snapToStack(ex, w);
+    const reps = Math.min(item.repMax, top.reps);
+    return {
+      kind: "hold",
+      weight: real,
+      reps,
+      text: `Vorige keer was een sterke dag (${kg(w)} × ${top.reps}). Haal dat nog een keer op ${kg(real)}, dan ga je omhoog.`,
+    };
+  }
 
   const atStackMax = !!ex.stack?.length && snapToStack(ex, w) === ex.stack[ex.stack.length - 1];
   if (!bodyweight && atStackMax && (allTop || aboveRange || rampedToTop || tooEasy)) {
@@ -192,7 +240,8 @@ export function suggest(item: PlanItem, ex: Exercise, history: Session[]): Sugge
   }
 
   const best = bestRepsAt(last, w);
-  const target = Math.min(item.repMax, Math.max(item.repMin, best + 1));
+  // Na een sterke dag is evenaren het doel, niet er nog een rep bovenop.
+  const target = Math.min(item.repMax, Math.max(item.repMin, strongDay ? best : best + 1));
 
   // Stilstand: 3 trainingen hetzelfde gewicht zonder meer reps
   if (history.length >= 3) {
@@ -223,7 +272,9 @@ export function suggest(item: PlanItem, ex: Exercise, history: Session[]): Sugge
     kind: "hold",
     weight: w,
     reps: target,
-    text: `Blijf op ${kg(w)}${unit ? ` ${unit}` : ""} en ga voor ${target} reps (vorige keer ${best}).`,
+    text: strongDay
+      ? `Vorige keer was een sterke dag (${best} reps). Blijf op ${kg(w)}${unit ? ` ${unit}` : ""} en probeer dat te evenaren.`
+      : `Blijf op ${kg(w)}${unit ? ` ${unit}` : ""} en ga voor ${target} reps (vorige keer ${best}).`,
   };
 }
 

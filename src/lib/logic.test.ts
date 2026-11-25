@@ -399,3 +399,28 @@ describe("zelfde oefening op twee dagen", () => {
     expect(s.weight).toBeLessThanOrEqual(72.5);
   });
 });
+
+describe("dagvorm", () => {
+  const mk = (wid: string, date: string, w: number, reps: number[]) => ({
+    workoutId: wid,
+    date,
+    sets: reps.map((r, i) => ({ id: `${wid}${i}`, workout_id: wid, user_id: "u", exercise_id: "chest-press", set_number: i + 1, weight_kg: w, reps: r, rir: 1, is_drop: false, drop_weight_kg: null, drop_reps: null, created_at: date })),
+  });
+  const item = { exerciseId: "chest-press", sets: 3, repMin: 8, repMax: 12 };
+  it("na één sterke dag: eerst evenaren, niet meteen omhoog", async () => {
+    const { suggest } = await import("./progression");
+    const { getExercise } = await import("./exercises");
+    const h = [mk("c", "2026-11-20", 77, [13, 12, 12]), mk("b", "2026-11-15", 77, [9, 9, 8]), mk("a", "2026-11-10", 77, [9, 8, 8])];
+    const s = suggest(item, getExercise("chest-press"), h);
+    expect(s.weight).toBe(77);
+    expect(s.text).toMatch(/sterke dag/);
+  });
+  it("twee keer flink onder het voorstel: stap terug", async () => {
+    const { suggest } = await import("./progression");
+    const { getExercise } = await import("./exercises");
+    // 70 × 12 → voorstel 77; daarna twee keer maar 5-6 reps op 77
+    const h = [mk("d", "2026-11-22", 77, [6, 5, 5]), mk("c", "2026-11-18", 77, [6, 6, 5]), mk("b", "2026-11-14", 70, [12, 12, 12]), mk("a", "2026-11-10", 70, [11, 10, 10])];
+    const s = suggest(item, getExercise("chest-press"), h);
+    expect(s.weight).toBeLessThan(77);
+  });
+});

@@ -171,7 +171,7 @@ export function suggest(item: PlanItem, ex: Exercise, history: Session[], opts: 
       kind: "hold",
       weight: snapToStack(ex, w),
       reps: Math.min(item.repMax + 5, top.reps + 1),
-      text: `Je zit op het zwaarste gewicht van het blok (${kg(snapToStack(ex, w))}). Ga voor meer reps, 3 tellen omlaag, of kies via "Ander apparaat" een zwaardere variant.`,
+      text: `Je zit op het zwaarste gewicht ${ex.load === "dumbbell" ? "in het rek" : "van het blok"} (${kg(snapToStack(ex, w))}). Ga voor meer reps, 3 tellen omlaag, of kies via "Ander apparaat" een zwaardere variant.`,
     };
   }
   if (!bodyweight && (allTop || aboveRange || rampedToTop || tooEasy)) {

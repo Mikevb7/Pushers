@@ -739,8 +739,13 @@ function evolveVariant(base: Exercise): Exercise {
   };
 }
 
+/** Dumbbells in het rek van Sportcentrum Hierden: 2 t/m 10, dan 12,5 en daarna per 2,5 kg. */
+const DUMBBELLS = [2, 4, 5, 6, 7, 8, 9, 10, ...Array.from({ length: 16 }, (_, i) => 12.5 + i * 2.5)];
+
 export const EXERCISES: Exercise[] = [...BASE_EXERCISES, ...EXTRA_EXERCISES]
   .map((e) => ({ ...e, ...STACKS[e.id] }))
+  // Dumbbells: alleen de gewichten die in het rek liggen.
+  .map((e) => (e.load === "dumbbell" && !e.stack ? { ...e, stack: DUMBBELLS, increment: 2.5 } : e))
   .flatMap((e) => {
     if (isEvolveCable(e)) return [{ ...e, alternatives: [`${e.id}-wit`, ...e.alternatives] }, whiteVariant(e)];
     if (WHITE_BASE.includes(e.id)) return [{ ...e, alternatives: [`${e.id}-evolve`, ...e.alternatives] }, evolveVariant(e)];

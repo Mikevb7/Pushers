@@ -34,9 +34,11 @@ interface Props {
 const unitLabel = (ex: Exercise) =>
   ex.plates
     ? "plaatnummer"
+    : ex.load === "dumbbell"
+    ? "kg per dumbbell"
     : ex.stack
     ? `${ex.unit ?? "kg"} op het blok`
-    : ex.load === "lichaamsgewicht" ? "kg extra" : ex.exclBar ? "kg zonder stang" : ex.load === "dumbbell" ? "kg per dumbbell" : "kg";
+    : ex.load === "lichaamsgewicht" ? "kg extra" : ex.exclBar ? "kg zonder stang" : "kg";
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 const parse = (s: string) => Number(s.replace(",", "."));
 const RIR = [0, 1, 2, 3];

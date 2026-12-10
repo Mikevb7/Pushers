@@ -43,7 +43,7 @@ export default async function MemberPage({
   const recent = done.slice(0, 8);
   const social = await loadSocial(supabase, recent.map((w) => w.id));
   const month = /^\d{4}-\d{2}$/.test(sp.maand ?? "") ? sp.maand! : today.slice(0, 7);
-  const theme = themeFor(id);
+  const theme = await themeFor(id);
   const first = name(who.display_name);
 
   // Beste sets: oefeningen die het vaakst gedaan zijn bovenaan.

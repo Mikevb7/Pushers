@@ -68,7 +68,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   };
   const mine = who.id === user.id;
 
-  const viewTheme = themeFor(who.id);
+  const viewTheme = await themeFor(who.id);
   return (
     <div data-theme={viewTheme ?? undefined} className={`space-y-6 ${viewTheme && !mine ? "-mx-4 rounded-3xl px-4 pb-4" : ""}`}>
       <header className="pt-2">

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/data";
 import { dayKey } from "@/lib/dates";
@@ -112,6 +112,8 @@ export async function deleteSet(id: string) {
 }
 
 export async function finishWorkout(id: string, notes?: string) {
+  // Nieuwe training kan de 👑 en 🐌 van de maand veranderen.
+  revalidateTag("crew-titles");
   const { supabase } = await requireUser();
   // De training telt op de dag van de eerste set, niet op het moment dat je op "start" drukte.
   const { data: first } = await supabase.from("sets").select("created_at").eq("workout_id", id).order("created_at").limit(1);

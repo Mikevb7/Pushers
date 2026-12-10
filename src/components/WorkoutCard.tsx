@@ -33,7 +33,7 @@ export function DeltaBadge({ pct }: { pct: number | null }) {
   );
 }
 
-export function WorkoutCard({
+export async function WorkoutCard({
   w,
   summary,
   who,
@@ -58,12 +58,12 @@ export function WorkoutCard({
   comments?: number;
   dateStyle?: "ago" | "day";
 }) {
-  const pride = who && themeFor(who.id) === "pride";
+  const theme = who ? await themeFor(who.id) : null;
   const when = whenLabel ?? (dateStyle === "ago" ? timeAgo(w.completed_at ?? w.started_at) : formatDay(dayKey(w.started_at)));
   const cardio = w.day_type === "cardio";
 
   return (
-    <article className={`card overflow-hidden ${pride ? "pride-row" : ""}`}>
+    <article className={`card overflow-hidden ${theme ? `${theme}-row` : ""}`}>
       <Link href={cardio ? "#" : `/training/${w.id}/klaar`} className={`block p-3 ${cardio ? "pointer-events-none" : ""}`}>
         <div className="flex items-baseline gap-2">
           <p className="flex-1">

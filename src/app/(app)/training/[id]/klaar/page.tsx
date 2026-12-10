@@ -34,7 +34,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
   const prs = findPRs(sets, { [workout.user_id]: bw }).filter((p) => p.workoutId === id);
   const justDone = mine && workout.completed_at && Date.now() - new Date(workout.completed_at).getTime() < 3 * 3600 * 1000;
   const nameOf = (uid: string) => profiles.find((p) => p.id === uid)?.display_name ?? "Iemand";
-  const theme = themeFor(workout.user_id);
+  const theme = await themeFor(workout.user_id);
 
   // Vorige training van hetzelfde type, om mee te vergelijken.
   const { data: prevRows } = await supabase

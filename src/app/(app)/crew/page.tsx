@@ -7,7 +7,7 @@ import { WorkoutCard } from "@/components/WorkoutCard";
 import { addDays, dayKey, daysBetween } from "@/lib/dates";
 import { habitStreak, weekStatus, weekStreak } from "@/lib/rotation";
 import { CrewName } from "@/components/CrewName";
-import { themeFor } from "@/lib/themes";
+import { getTitles, themeOf } from "@/lib/themes";
 import { findPRs, formatPct, overallProgress, type Period } from "@/lib/stats";
 
 const PERIODS: { id: Period; label: string }[] = [
@@ -69,6 +69,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
     }))
     .sort((a, b) => b.w.completed_at!.localeCompare(a.w.completed_at!))
     .slice(0, 30);
+  const titles = await getTitles();
   const social = await loadSocial(supabase, feed.map((f) => f.w.id));
   const setsBy = new Map<string, typeof sets>();
   for (const s of sets) setsBy.set(s.user_id, [...(setsBy.get(s.user_id) ?? []), s]);
@@ -90,12 +91,13 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
             </Link>
           ))}
         </div>
+        <p className="mb-2 text-xs text-mute">👑 Koning = meeste progressie deze maand, goud thema. 🐌 Slak = de minste. Wisselt vanzelf mee.</p>
         <ol className="space-y-1.5">
           {board.map((b, i) => (
             <li key={b.p.id}>
               <Link
                 href={`/crew/${b.p.id}`}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 ${themeFor(b.p.id) === "pride" ? "pride-row" : b.p.id === user.id ? "bg-steel-2" : "bg-steel"}`}
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 ${themeOf(titles, b.p.id) ? `${themeOf(titles, b.p.id)}-row` : b.p.id === user.id ? "bg-steel-2" : "bg-steel"}`}
               >
                 <span className={`display w-6 text-2xl font-bold ${i === 0 && b.pct !== null ? "text-pin-deep" : "text-mute"}`}>{i + 1}</span>
                 <span className="flex-1">

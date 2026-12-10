@@ -8,7 +8,7 @@ import { addDays, dayKey, daysBetween } from "@/lib/dates";
 import { habitStreak, weekStatus, weekStreak } from "@/lib/rotation";
 import { CrewName } from "@/components/CrewName";
 import { getTitles, themeOf } from "@/lib/themes";
-import { findPRs, formatPct, overallProgress, type Period } from "@/lib/stats";
+import { findPRs, formatPct, overallProgress, rankCrew, type Period } from "@/lib/stats";
 
 const PERIODS: { id: Period; label: string }[] = [
   { id: "week", label: "Week" },
@@ -37,7 +37,8 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
   const bw = Object.fromEntries(profiles.map((p) => [p.id, p.bodyweight_kg]));
   const name = (id: string) => (id === user.id ? "Jij" : (profiles.find((p) => p.id === id)?.display_name ?? "Iemand"));
 
-  const board = profiles
+  const board = rankCrew(
+    profiles
     .map((p) => {
       const mySets = sets.filter((s) => s.user_id === p.id);
       const myWorkouts = workouts.filter((w) => w.user_id === p.id);
@@ -55,8 +56,8 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
         water: habitStreak(myHabits, (h) => h.water_ml >= p.water_goal_ml, today),
         creatine: habitStreak(myHabits, (h) => h.creatine, today),
       };
-    })
-    .sort((a, b) => (b.pct ?? -Infinity) - (a.pct ?? -Infinity));
+    }),
+  );
 
   const since = addDays(today, -14);
   const prs = findPRs(sets, bw).filter((p) => dayKey(p.date) >= since);

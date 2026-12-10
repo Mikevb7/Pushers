@@ -4,8 +4,8 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { loadProfiles, loadSets } from "@/lib/data";
-import { overallProgress } from "@/lib/stats";
+import { loadProfiles, loadSets, loadWorkouts } from "@/lib/data";
+import { overallProgress, rankCrew } from "@/lib/stats";
 import { dayKey } from "@/lib/dates";
 
 export type Theme = "koning" | "zilver" | "brons" | "pride" | null;
@@ -22,22 +22,28 @@ type Supa = Awaited<ReturnType<typeof createClient>>;
 
 /** Rangschikking op dezelfde maand-progressie als de crew-pagina. Minstens 3 mensen met data. */
 export async function computeTitles(supabase: Supa): Promise<Titles> {
-  const [profiles, sets] = await Promise.all([loadProfiles(supabase), loadSets(supabase)]);
+  const [profiles, sets, workouts] = await Promise.all([loadProfiles(supabase), loadSets(supabase), loadWorkouts(supabase, undefined, 400)]);
   if (!profiles.length) throw new Error("Geen crew geladen");
   const today = dayKey();
-  const ranked = profiles
-    .map((p) => ({ id: p.id, pct: overallProgress(sets.filter((s) => s.user_id === p.id), "maand", p.bodyweight_kg ?? 75, today) }))
-    .filter((r): r is { id: string; pct: number } => r.pct !== null)
-    .sort((a, b) => b.pct - a.pct);
-  if (ranked.length < 3 || ranked[0].pct === ranked.at(-1)!.pct) return NO_TITLES;
+  // Zelfde volgorde als de crew-ranglijst. Wie geen % heeft (niet getraind) staat onderaan,
+  // en wie het langst niet geweest is helemaal onderaan.
+  const ranked = rankCrew(
+    profiles.map((p) => ({
+      id: p.id,
+      pct: overallProgress(sets.filter((s) => s.user_id === p.id), "maand", p.bodyweight_kg ?? 75, today),
+      lastGym:
+        workouts
+          .filter((w) => w.user_id === p.id && w.completed_at && w.day_type !== "cardio")
+          .map((w) => dayKey(w.started_at))
+          .sort()
+          .at(-1) ?? null,
+    })),
+  );
+  if (ranked.length < 3 || ranked[0].pct === null) return NO_TITLES;
   const last = ranked.length - 1;
-  return {
-    koning: ranked[0].id,
-    zilver: ranked[1]?.id ?? null,
-    // Brons en pride nooit dezelfde: bij 3 mensen gaat de laatste plek voor.
-    brons: last > 2 ? ranked[2].id : null,
-    pride: ranked[last].id,
-  };
+  // Goud, zilver en brons alleen voor wie echt een % heeft; nooit dezelfde als de laatste plek.
+  const podium = (i: number) => (i < last && ranked[i]?.pct !== null && ranked[i]?.pct !== undefined ? ranked[i].id : null);
+  return { koning: podium(0), zilver: podium(1), brons: podium(2), pride: ranked[last].id };
 }
 
 /** Eén keer per request, en hooguit elk half uur opnieuw berekend (scheelt dataverkeer). */
@@ -46,7 +52,7 @@ export const getTitles = cache(async (): Promise<Titles> => {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return NO_TITLES;
   try {
-    return await unstable_cache(() => computeTitles(supabase), ["crew-titles-v2"], { revalidate: 1800, tags: ["crew-titles"] })();
+    return await unstable_cache(() => computeTitles(supabase), ["crew-titles-v3"], { revalidate: 1800, tags: ["crew-titles"] })();
   } catch {
     return NO_TITLES;
   }

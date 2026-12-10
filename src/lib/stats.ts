@@ -209,3 +209,18 @@ export function formatPct(p: number | null): string {
   const r = Math.round(p * 10) / 10;
   return `${r > 0 ? "+" : ""}${r.toString().replace(".", ",")}%`;
 }
+
+
+/**
+ * Volgorde van de crew-ranglijst: eerst iedereen met een % (hoog naar laag). Wie (nog) geen %
+ * heeft, komt daaronder: wie het kortst geleden trainde staat het hoogst, wie het langst niet
+ * geweest is staat helemaal onderaan.
+ */
+export function rankCrew<T extends { pct: number | null; lastGym: string | null }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    if (a.pct !== null && b.pct !== null) return b.pct - a.pct;
+    if (a.pct !== null) return -1;
+    if (b.pct !== null) return 1;
+    return (b.lastGym ?? "").localeCompare(a.lastGym ?? "");
+  });
+}

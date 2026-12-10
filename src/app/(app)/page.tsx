@@ -111,7 +111,7 @@ export default async function Home() {
         <Image src={HERO_PHOTO[startDay]} alt="" fill priority sizes="448px" className="object-cover opacity-55" />
         <div
           className={`absolute inset-0 ${
-            myTheme === "koning" ? "bg-gradient-to-br from-[#d4a017]/55 via-night/55 to-night/90" : myTheme === "pride" ? "bg-gradient-to-br from-[#ff5fa8]/55 via-night/55 to-night/90" : "bg-gradient-to-b from-night/30 via-night/50 to-night/90"
+            myTheme === "koning" ? "bg-gradient-to-br from-[#d4a017]/55 via-night/55 to-night/90" : myTheme === "pride" ? "bg-gradient-to-br from-[#ff5fa8]/55 via-night/55 to-night/90" : myTheme === "zilver" ? "bg-gradient-to-br from-[#b8c2cc]/55 via-night/55 to-night/90" : myTheme === "brons" ? "bg-gradient-to-br from-[#c27a3a]/55 via-night/55 to-night/90" : "bg-gradient-to-b from-night/30 via-night/50 to-night/90"
           }`}
         />
         {myTheme && <div className={`${myTheme}-stripe absolute inset-x-0 top-0 h-1.5`} aria-hidden />}

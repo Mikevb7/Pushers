@@ -8,13 +8,15 @@ import { loadProfiles, loadSets } from "@/lib/data";
 import { overallProgress } from "@/lib/stats";
 import { dayKey } from "@/lib/dates";
 
-export type Theme = "koning" | "pride" | null;
+export type Theme = "koning" | "zilver" | "brons" | "pride" | null;
 export interface Titles {
   koning: string | null;
+  zilver: string | null;
+  brons: string | null;
   pride: string | null;
 }
 
-export const NO_TITLES: Titles = { koning: null, pride: null };
+export const NO_TITLES: Titles = { koning: null, zilver: null, brons: null, pride: null };
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,7 +30,14 @@ export async function computeTitles(supabase: Supa): Promise<Titles> {
     .filter((r): r is { id: string; pct: number } => r.pct !== null)
     .sort((a, b) => b.pct - a.pct);
   if (ranked.length < 3 || ranked[0].pct === ranked.at(-1)!.pct) return NO_TITLES;
-  return { koning: ranked[0].id, pride: ranked.at(-1)!.id };
+  const last = ranked.length - 1;
+  return {
+    koning: ranked[0].id,
+    zilver: ranked[1]?.id ?? null,
+    // Brons en pride nooit dezelfde: bij 3 mensen gaat de laatste plek voor.
+    brons: last > 2 ? ranked[2].id : null,
+    pride: ranked[last].id,
+  };
 }
 
 /** Eén keer per request, en hooguit elk half uur opnieuw berekend (scheelt dataverkeer). */
@@ -37,7 +46,7 @@ export const getTitles = cache(async (): Promise<Titles> => {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return NO_TITLES;
   try {
-    return await unstable_cache(() => computeTitles(supabase), ["crew-titles-v1"], { revalidate: 1800, tags: ["crew-titles"] })();
+    return await unstable_cache(() => computeTitles(supabase), ["crew-titles-v2"], { revalidate: 1800, tags: ["crew-titles"] })();
   } catch {
     return NO_TITLES;
   }
@@ -46,6 +55,8 @@ export const getTitles = cache(async (): Promise<Titles> => {
 export function themeOf(titles: Titles, userId: string | null | undefined): Theme {
   if (!userId) return null;
   if (titles.koning === userId) return "koning";
+  if (titles.zilver === userId) return "zilver";
+  if (titles.brons === userId) return "brons";
   if (titles.pride === userId) return "pride";
   return null;
 }

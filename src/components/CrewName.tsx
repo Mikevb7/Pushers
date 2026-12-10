@@ -11,6 +11,14 @@ export async function CrewName({ userId, name, className = "" }: { userId: strin
       </span>
     );
   }
+  if (theme === "zilver" || theme === "brons") {
+    return (
+      <span className={`whitespace-nowrap font-bold ${className}`}>
+        <span aria-label={theme === "zilver" ? "Tweede plek" : "Derde plek"}>{theme === "zilver" ? "🥈 " : "🥉 "}</span>
+        <span className={`${theme}-name`}>{name}</span>
+      </span>
+    );
+  }
   if (theme === "pride") {
     return (
       <span className={`whitespace-nowrap font-bold ${className}`}>

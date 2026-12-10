@@ -120,6 +120,68 @@ textarea {
   box-shadow: inset 0 0 0 2px #e2b93b;
 }
 
+/* ---------- Zilver: nummer 2 van de maand ---------- */
+[data-theme="zilver"] {
+  --color-floor: #f1f3f6;
+  --color-steel: #fbfcfd;
+  --color-steel-2: #e3e7ec;
+  --color-line: #cfd5dd;
+  --color-chalk: #1d232b;
+  --color-mute: #5f6b78;
+  --color-pin: #8a98a8;
+  --color-pin-deep: #56616e;
+  --color-pin-dim: #e4e9ef;
+  --color-go: #56616e;
+  --color-night: #1b2027;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(160, 175, 190, 0.2), transparent 45%),
+    var(--color-floor);
+}
+.zilver-name {
+  background: linear-gradient(90deg, #6b7785, #c9d1da 50%, #56616e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.zilver-stripe {
+  background: linear-gradient(90deg, #6b7785, #dfe5eb, #ffffff, #dfe5eb, #6b7785);
+}
+.zilver-row {
+  background: linear-gradient(135deg, #f8f9fb, #e3e7ec) !important;
+  box-shadow: inset 0 0 0 2px #b8c2cc;
+}
+
+/* ---------- Brons: nummer 3 van de maand ---------- */
+[data-theme="brons"] {
+  --color-floor: #f8efe6;
+  --color-steel: #fffaf5;
+  --color-steel-2: #f0dfcc;
+  --color-line: #e2c6a6;
+  --color-chalk: #2b1b0e;
+  --color-mute: #7a5a3c;
+  --color-pin: #c27a3a;
+  --color-pin-deep: #8a4f1c;
+  --color-pin-dim: #f3dfc8;
+  --color-go: #8a4f1c;
+  --color-night: #2a1a0c;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(194, 122, 58, 0.16), transparent 45%),
+    var(--color-floor);
+}
+.brons-name {
+  background: linear-gradient(90deg, #8a4f1c, #e0a46a 50%, #7a4416);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brons-stripe {
+  background: linear-gradient(90deg, #7a4416, #d08a4c, #f3c79a, #d08a4c, #7a4416);
+}
+.brons-row {
+  background: linear-gradient(135deg, #fff8f0, #f0dfcc) !important;
+  box-shadow: inset 0 0 0 2px #d6a77a;
+}
+
 /* ---------- Pride: de nummer laatst van de maand. Roze, lekker extra. ---------- */
 [data-theme="pride"] {
   --color-floor: #fff0f6;

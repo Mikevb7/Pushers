@@ -91,7 +91,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
             </Link>
           ))}
         </div>
-        <p className="mb-2 text-xs text-mute">👑 Koning = meeste progressie deze maand, goud thema. 🐌 Slak = de minste. Wisselt vanzelf mee.</p>
+        <p className="mb-2 text-xs text-mute">👑 Meeste progressie deze maand: goud thema. 🏳️‍🌈 Onderaan: het roze pride-thema. Wisselt vanzelf mee.</p>
         <ol className="space-y-1.5">
           {board.map((b, i) => (
             <li key={b.p.id}>

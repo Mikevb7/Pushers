@@ -1,6 +1,6 @@
 import { themeFor } from "@/lib/themes";
 
-/** Naam van een crewlid, met 👑 (meeste progressie deze maand) of 🐌 (minste). */
+/** Naam van een crewlid, met 👑 (meeste progressie deze maand) of 🏳️‍🌈 (onderaan). */
 export async function CrewName({ userId, name, className = "" }: { userId: string; name: string; className?: string }) {
   const theme = await themeFor(userId);
   if (theme === "koning") {
@@ -11,11 +11,11 @@ export async function CrewName({ userId, name, className = "" }: { userId: strin
       </span>
     );
   }
-  if (theme === "slak") {
+  if (theme === "pride") {
     return (
-      <span className={`whitespace-nowrap ${className}`}>
-        <span aria-label="Slak: minste progressie">🐌 </span>
-        <span className="slak-name">{name}</span>
+      <span className={`whitespace-nowrap font-bold ${className}`}>
+        <span aria-hidden>🏳️‍🌈 </span>
+        <span className="pride-name">{name}</span>
       </span>
     );
   }

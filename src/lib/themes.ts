@@ -1,5 +1,5 @@
-// Thema's die je verdient: wie de afgelopen maand de meeste progressie heeft (zelfde % als de
-// crew-ranglijst), wordt 👑 Koning met een goud thema. Wie de minste heeft, wordt 🐌 Slak.
+// Thema's per maand: wie de meeste progressie heeft (zelfde % als de crew-ranglijst) wordt
+// 👑 Koning met een goud thema; wie onderaan staat krijgt het roze 🏳️‍🌈 pride-thema.
 // Het wisselt vanzelf mee met de ranglijst.
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -8,13 +8,13 @@ import { loadProfiles, loadSets } from "@/lib/data";
 import { overallProgress } from "@/lib/stats";
 import { dayKey } from "@/lib/dates";
 
-export type Theme = "koning" | "slak" | null;
+export type Theme = "koning" | "pride" | null;
 export interface Titles {
   koning: string | null;
-  slak: string | null;
+  pride: string | null;
 }
 
-export const NO_TITLES: Titles = { koning: null, slak: null };
+export const NO_TITLES: Titles = { koning: null, pride: null };
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,7 +28,7 @@ export async function computeTitles(supabase: Supa): Promise<Titles> {
     .filter((r): r is { id: string; pct: number } => r.pct !== null)
     .sort((a, b) => b.pct - a.pct);
   if (ranked.length < 3 || ranked[0].pct === ranked.at(-1)!.pct) return NO_TITLES;
-  return { koning: ranked[0].id, slak: ranked.at(-1)!.id };
+  return { koning: ranked[0].id, pride: ranked.at(-1)!.id };
 }
 
 /** Eén keer per request, en hooguit elk half uur opnieuw berekend (scheelt dataverkeer). */
@@ -46,7 +46,7 @@ export const getTitles = cache(async (): Promise<Titles> => {
 export function themeOf(titles: Titles, userId: string | null | undefined): Theme {
   if (!userId) return null;
   if (titles.koning === userId) return "koning";
-  if (titles.slak === userId) return "slak";
+  if (titles.pride === userId) return "pride";
   return null;
 }
 

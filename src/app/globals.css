@@ -120,25 +120,44 @@ textarea {
   box-shadow: inset 0 0 0 2px #e2b93b;
 }
 
-/* ---------- Slak: minste progressie van de maand. Grijs-groen en traag. ---------- */
-[data-theme="slak"] {
-  --color-floor: #eef0e8;
-  --color-steel: #f8f9f4;
-  --color-steel-2: #e2e6d6;
-  --color-line: #cfd5bd;
-  --color-chalk: #2b3022;
-  --color-mute: #6d7559;
-  --color-pin: #8a9a5b;
-  --color-pin-deep: #5f6d38;
-  --color-pin-dim: #e3e9cf;
-  --color-go: #5f6d38;
-  --color-night: #23281a;
-  background: var(--color-floor);
+/* ---------- Pride: de nummer laatst van de maand. Roze, lekker extra. ---------- */
+[data-theme="pride"] {
+  --color-floor: #fff0f6;
+  --color-steel: #ffffff;
+  --color-steel-2: #ffe0ef;
+  --color-line: #f6c9de;
+  --color-chalk: #2a1420;
+  --color-mute: #82526a;
+  --color-pin: #ff5fa8;
+  --color-pin-deep: #c4166b;
+  --color-pin-dim: #ffe2f0;
+  --color-go: #c4166b;
+  --color-night: #2a0f1f;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 95, 168, 0.16), transparent 45%),
+    radial-gradient(circle at 100% 30%, rgba(255, 143, 208, 0.14), transparent 40%),
+    var(--color-floor);
 }
-.slak-name {
-  color: #6d7559;
+
+[data-theme="pride"] .card {
+  box-shadow: 0 2px 14px rgba(255, 95, 168, 0.14);
 }
-.slak-row {
-  background: #eef0e3 !important;
-  box-shadow: inset 0 0 0 2px #c3cba6;
+
+/* Roze verloop in tekst voor de naam */
+.pride-name {
+  background: linear-gradient(90deg, #ff3d97, #ff8fd0 50%, #c4166b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Klein regenboograndje: de vlag, niet het hele thema */
+.pride-stripe {
+  background: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #004dff, #750787);
+}
+
+/* Rij in ranglijst en feed */
+.pride-row {
+  background: linear-gradient(135deg, #fff0f7, #ffe2f0) !important;
+  box-shadow: inset 0 0 0 2px #ff8fd0;
 }

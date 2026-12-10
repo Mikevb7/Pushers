@@ -111,10 +111,10 @@ export default async function Home() {
         <Image src={HERO_PHOTO[startDay]} alt="" fill priority sizes="448px" className="object-cover opacity-55" />
         <div
           className={`absolute inset-0 ${
-            myTheme === "koning" ? "bg-gradient-to-br from-[#d4a017]/55 via-night/55 to-night/90" : myTheme === "slak" ? "bg-gradient-to-br from-[#7a8b5a]/55 via-night/55 to-night/90" : "bg-gradient-to-b from-night/30 via-night/50 to-night/90"
+            myTheme === "koning" ? "bg-gradient-to-br from-[#d4a017]/55 via-night/55 to-night/90" : myTheme === "pride" ? "bg-gradient-to-br from-[#ff5fa8]/55 via-night/55 to-night/90" : "bg-gradient-to-b from-night/30 via-night/50 to-night/90"
           }`}
         />
-        {myTheme === "koning" && <div className="koning-stripe absolute inset-x-0 top-0 h-1.5" aria-hidden />}
+        {myTheme && <div className={`${myTheme}-stripe absolute inset-x-0 top-0 h-1.5`} aria-hidden />}
         <div className="relative flex min-h-[22rem] flex-col justify-end p-5">
           {doneToday.length > 0 && !openToday ? (
             <span className="mb-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-pin px-3 py-1 text-sm font-semibold text-chalk">
